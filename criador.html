@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Criador do meu mini site</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:#eef1f4;color:#17181a}
+main{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;padding:16px}
+.painel{width:100%;max-width:520px}
+h1{font-size:22px}
+details.bloco,.bloco{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+summary,h2{font-size:17px;font-weight:700;cursor:pointer;margin:0}
+label{display:block;font-size:14px;font-weight:600;margin-top:10px}
+input{width:100%;margin-top:4px;padding:10px;border:1px solid #ccd0d5;border-radius:10px;font-size:16px}
+input[type=color]{width:60px;height:40px;padding:2px}
+input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}
+button{padding:9px 12px;border:0;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;background:#e8eaed}
+button:disabled{opacity:.4;cursor:default}
+.principal{background:#0a9d3c;color:#fff}
+.larga{width:100%;padding:13px}
+.linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.prod{border:1px solid #e3e5e8;border-radius:12px;padding:8px;margin-top:8px}
+.prod.fixo{border-color:#e0a800;background:#fffbea}
+.topo{display:flex;align-items:center;gap:8px}
+.topo img,.topo i{width:40px;height:40px;border-radius:8px;object-fit:cover;background:#e8eaed;flex:none}
+.topo span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;cursor:pointer}
+.topo button{padding:8px 9px}
+@media(max-width:520px){.topo{flex-wrap:wrap}.topo span{flex-basis:calc(100% - 90px)}}
+.previa{width:390px;max-width:100%}
+iframe{width:100%;height:760px;border:8px solid #17181a;border-radius:36px;background:#fff}
+@media(min-width:960px){.previa{position:sticky;top:16px;align-self:flex-start}}
+</style>
+</head>
+<body>
+<main>
+<div class="painel">
+  <h1>Criador do meu mini site</h1>
+  <div class="bloco">
+    <label style="margin:0">Já tem um site? Abra o seu index.html para continuar<input type="file" accept=".html" id="abrir"></label>
+  </div>
+  <details class="bloco">
+    <summary>Perfil</summary>
+    <label>Nome do perfil<input id="nome"></label>
+    <label>Legenda<input id="legenda"></label>
+    <label>Foto de perfil<input type="file" accept="image/*" id="foto"></label>
+    <label>Imagem do banner (opcional)<input type="file" accept="image/*" id="banner"></label>
+    <div class="linha">
+      <label>Cor 1<input type="color" id="cor1"></label>
+      <label>Cor 2<input type="color" id="cor2"></label>
+      <button id="semBanner" type="button">Usar só as cores</button>
+    </div>
+  </details>
+  <details class="bloco">
+    <summary>Redes sociais (opcional)</summary>
+    <div id="redes"></div>
+  </details>
+  <div class="bloco">
+    <h2>Produtos <small id="total"></small></h2>
+    <div class="linha"><button id="add" type="button" class="principal larga">+ Adicionar produto</button></div>
+    <input id="filtro" type="search" placeholder="Procurar produto na lista...">
+    <div class="linha">
+      <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="todos"> Marcar a página</label>
+      <button id="excluir" type="button" disabled>Excluir marcados</button>
+    </div>
+    <div id="lista"></div>
+    <div class="linha" style="justify-content:space-between">
+      <button id="ant" type="button">← Anterior</button><span id="pag"></span><button id="prox" type="button">Próxima →</button>
+    </div>
+  </div>
+  <details class="bloco">
+    <summary>Publicar direto pelo celular (GitHub)</summary>
+    <label>Usuário do GitHub<input id="ghUser" value="AchadinhosSecretos" autocapitalize="off"></label>
+    <label>Chave de acesso (token)<input id="ghToken" type="password" autocomplete="off"></label>
+    <div class="linha">
+      <button id="ghCarregar" type="button">Carregar site publicado</button>
+      <button id="ghPublicar" type="button" class="principal">Publicar agora</button>
+    </div>
+    <div class="linha"><button id="ghEsquecer" type="button">Apagar chave deste aparelho</button></div>
+    <p id="ghAviso" role="status"></p>
+  </details>
+  <div class="bloco">
+    <button id="baixar" class="principal larga" type="button">Baixar meu site (index.html)</button>
+    <p id="aviso" role="status"></p>
+    <small id="peso"></small>
+  </div>
+</div>
+<div class="previa"><iframe id="previa" title="Prévia do site" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></div>
+</main>
+
+<script id="modelo" type="text/template">
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meus produtos</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--c1:#009c3b;--c2:#ffdf00}
+body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:#f8f9fb;color:#17181a;text-align:center}
+.fundo{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.fundo i{position:absolute;width:90vmax;height:90vmax;border-radius:50%;opacity:.4;will-change:transform;background:radial-gradient(closest-side,var(--c1),transparent);top:-20vmax;left:-35vmax;animation:vai 14s ease-in-out infinite alternate}
+.fundo i+i{background:radial-gradient(closest-side,var(--c2),transparent);top:auto;left:auto;bottom:-30vmax;right:-35vmax;opacity:.55;animation-duration:18s;animation-direction:alternate-reverse}
+@keyframes vai{to{transform:translate3d(30vw,25vh,0) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.fundo i{animation:none}}
+#capa{height:200px}
+#foto{width:140px;height:140px;border-radius:50%;object-fit:cover;border:7px solid #fff;margin-top:-70px;background:#ddd;box-shadow:0 8px 20px #0002}
+.miolo{max-width:600px;margin:auto;padding:0 16px 40px}
+h1{margin:14px 0 6px;font-size:26px;overflow-wrap:anywhere}
+p{margin:0;color:#3c4046}
+#redes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 12px}
+#redes a{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border:1px solid #e3e5e8;border-radius:30px;color:inherit;text-decoration:none;font-weight:600;font-size:14px}
+#redes img{width:18px;height:18px}
+#busca{width:100%;margin:26px 0 20px;padding:16px 22px;font-size:16px;border:1px solid #dde0e4;border-radius:40px;box-shadow:0 2px 6px #0001}
+.item{display:flex;align-items:center;gap:16px;padding:14px;margin-bottom:14px;background:#fff;border:1px solid #e3e5e8;border-radius:20px;color:inherit;text-decoration:none;text-align:left;font-weight:700}
+.item.fixo{border:2px solid #e0a800;background:#fffbea}
+.item:hover{box-shadow:0 6px 18px #0002}
+.item img,.sem{width:76px;height:76px;border-radius:14px;object-fit:cover;flex:none;background:#eceef1}
+.item span{flex:1;overflow-wrap:anywhere}
+.item b{color:#8a9096;font-size:20px}
+#mais{padding:12px 24px;border:0;border-radius:30px;background:#17181a;color:#fff;font-weight:700;font-size:15px}
+@media(min-width:700px){#capa{height:260px}}
+</style>
+</head>
+<body>
+<div class="fundo" aria-hidden="true"><i></i><i></i></div>
+<div id="capa"></div>
+<div class="miolo">
+<img id="foto" alt="Foto do perfil">
+<h1 id="nome"></h1>
+<nav id="redes"></nav>
+<p id="legenda"></p>
+<input id="busca" type="search" placeholder="🔍 Pesquisar produto..." aria-label="Pesquisar produto">
+<div id="fixos"></div>
+<div id="itens"></div>
+<p id="nada" hidden>Nenhum produto encontrado.</p>
+<button id="mais" type="button" hidden>Ver mais produtos</button>
+</div>
+<script id="dados" type="application/json">__DADOS__<\/script>
+<script>
+var d=JSON.parse(document.getElementById('dados').textContent),limite=20;
+function el(i){return document.getElementById(i)}
+function limpa(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function ok(u){return /^https?:\/\//i.test(u)}
+document.title=d.nome||'Meus produtos';
+document.documentElement.style.setProperty('--c1',d.cor1);
+document.documentElement.style.setProperty('--c2',d.cor2);
+el('nome').textContent=d.nome;el('legenda').textContent=d.legenda;
+el('capa').style.background=d.banner?'url("'+d.banner+'") center/cover':'linear-gradient(90deg,'+d.cor1+','+d.cor2+')';
+if(d.foto)el('foto').src=d.foto;else el('foto').removeAttribute('alt');
+d.redes.forEach(function(r){
+  if(!ok(r.link))return;
+  var host;try{host=new URL(r.link).hostname.replace(/^www\./,'')}catch(e){return}
+  var a=document.createElement('a'),i=document.createElement('img');
+  a.href=r.link;a.target='_blank';a.rel='noopener';
+  i.alt='';i.width=18;i.height=18;i.src='https://www.google.com/s2/favicons?sz=64&domain='+encodeURIComponent(host);
+  i.onerror=function(){i.replaceWith('🔗')};
+  a.append(i,r.nome||host.split('.')[0]);el('redes').append(a);
+});
+el('redes').hidden=!el('redes').children.length;
+function cartao(p){
+  var a=document.createElement('a');a.className='item'+(p.fixo?' fixo':'');
+  if(ok(p.link)){a.href=p.link;a.target='_blank';a.rel='noopener'}
+  var i=document.createElement(p.foto?'img':'div');
+  if(p.foto){i.alt='';i.width=76;i.height=76;i.loading='lazy';i.decoding='async';i.src=p.foto}else i.className='sem';
+  var s=document.createElement('span');s.textContent=p.nome;
+  var b=document.createElement('b');b.textContent=p.fixo?'📌':'↗';
+  a.append(i,s,b);return a;
+}
+d.produtos.forEach(function(p){if(p.fixo&&p.nome)el('fixos').append(cartao(p))});
+function mostrar(){
+  var q=limpa(el('busca').value.trim()),box=el('itens');
+  var achados=d.produtos.filter(function(p){return !p.fixo&&p.nome&&limpa(p.nome).indexOf(q)>=0});
+  box.textContent='';
+  achados.slice(0,limite).forEach(function(p){box.append(cartao(p))});
+  el('mais').hidden=achados.length<=limite;
+  el('nada').hidden=achados.length>0||!q;
+}
+el('busca').oninput=function(){limite=20;mostrar()};
+el('mais').onclick=function(){limite+=20;mostrar()};
+mostrar();
+<\/script>
+</body>
+</html>
+</script>
+
+<script>
+var CHAVE='meu-minisite',POR_PAGINA=10,pagina=0,aberto=null,marcados=new Set();
+function el(i){return document.getElementById(i)}
+function normaliza(x){
+  var prods=(x.produtos||[]).map(function(p){return{nome:String(p.nome||''),link:String(p.link||''),foto:p.foto||'',fixo:!!p.fixo}});
+  // site antigo (sem fixados): os três primeiros viram fixados
+  if(!(x.produtos||[]).some(function(p){return 'fixo' in p}))prods.forEach(function(p,n){p.fixo=n<3});
+  var redes=[0,1,2].map(function(n){var r=(x.redes||[])[n]||{};return{nome:r.nome||'',link:r.link||''}});
+  return {nome:String(x.nome||''),legenda:String(x.legenda||''),cor1:x.cor1||'#009c3b',cor2:x.cor2||'#ffdf00',banner:x.banner||'',foto:x.foto||'',redes:redes,produtos:prods};
+}
+var d=normaliza({nome:'@seuperfil',legenda:'Os produtos que mostro nos meus vídeos!',produtos:[]});
+try{var s=localStorage.getItem(CHAVE);if(s)d=normaliza(JSON.parse(s))}catch(e){}
+function ordenar(){d.produtos.sort(function(a,b){return b.fixo-a.fixo})}
+function site(){
+  var json=JSON.stringify(d).replace(/</g,'\\u003c');
+  return el('modelo').textContent.trim().replace(/<\\\/script>/g,'</scr'+'ipt>').split('__DADOS__').join(json);
+}
+var espera;
+function mudou(){
+  clearTimeout(espera);
+  espera=setTimeout(function(){
+    var h=site();el('previa').srcdoc=h;
+    el('peso').textContent='Tamanho do site: '+Math.ceil(new Blob([h]).size/1024)+' KB';
+    try{localStorage.setItem(CHAVE,JSON.stringify(d))}catch(e){el('aviso').textContent='Rascunho grande demais para o navegador. Baixe o site para não perder as mudanças.'}
+  },400);
+}
+function comprimir(src,max,feito){
+  var img=new Image();
+  img.onload=function(){
+    var k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    var u=c.toDataURL('image/webp',.75);
+    if(u.indexOf('data:image/webp')!==0)u=c.toDataURL('image/jpeg',.78);
+    feito(src.indexOf('data:')===0&&src.length<u.length?src:u);
+  };
+  img.onerror=function(){el('aviso').textContent='Não consegui ler essa imagem. Tente um JPG ou PNG.'};
+  img.src=src;
+}
+function imagem(input,max,feito){
+  var f=input.files[0];if(!f)return;
+  var url=URL.createObjectURL(f);
+  comprimir(url,max,function(u){URL.revokeObjectURL(url);feito(u);mudou()});
+}
+function link(v){v=v.trim();return v&&!/^https?:\/\//i.test(v)?'https://'+v:v}
+function novo(tag,txt){var e=document.createElement(tag);if(txt)e.textContent=txt;return e}
+function campo(rotulo,tipo,valor){
+  var l=novo('label',rotulo),i=novo('input');i.type=tipo;if(valor!==undefined)i.value=valor;l.append(i);return[l,i];
+}
+function botao(txt,titulo,acao){var b=novo('button',txt);b.type='button';b.title=titulo;b.setAttribute('aria-label',titulo);b.onclick=acao;return b}
+function filtrados(){var q=el('filtro').value.trim().toLowerCase();return d.produtos.filter(function(p){return p.nome.toLowerCase().indexOf(q)>=0})}
+function daPagina(){return filtrados().slice(pagina*POR_PAGINA,(pagina+1)*POR_PAGINA)}
+function mover(p,passo){
+  var a=d.produtos.indexOf(p),b=a+passo,o=d.produtos[b];
+  if(!o||o.fixo!==p.fixo)return;
+  d.produtos[a]=o;d.produtos[b]=p;atualizar();
+}
+function fixar(p){
+  if(!p.fixo&&d.produtos.filter(function(x){return x.fixo}).length>=3){el('aviso').textContent='Já há 3 fixados. Desafixe um deles primeiro.';alert('Já há 3 fixados. Desafixe um deles primeiro.');return}
+  p.fixo=!p.fixo;ordenar();pagina=Math.floor(filtrados().indexOf(p)/POR_PAGINA);atualizar();
+}
+function atualizar(){lista();mudou()}
+function lista(){
+  var f=filtrados(),paginas=Math.max(1,Math.ceil(f.length/POR_PAGINA));
+  pagina=Math.min(Math.max(0,pagina),paginas-1);
+  var box=el('lista');box.textContent='';
+  daPagina().forEach(function(p){
+    var div=novo('div');div.className='prod'+(p.fixo?' fixo':'');
+    var topo=novo('div');topo.className='topo';
+    var ck=novo('input');ck.type='checkbox';ck.checked=marcados.has(p);
+    ck.onchange=function(){ck.checked?marcados.add(p):marcados.delete(p);contar()};
+    var m=novo(p.foto?'img':'i');if(p.foto){m.src=p.foto;m.alt=''}
+    var nome=novo('span',p.nome||'(sem nome)');
+    var abrirEditar=function(){aberto=aberto===p?null:p;lista()};
+    nome.onclick=abrirEditar;
+    topo.append(ck,m,nome,
+      botao('📌',p.fixo?'Desafixar':'Fixar no topo',function(){fixar(p)}),
+      botao('✏️','Editar',abrirEditar),
+      botao('↑','Subir',function(){mover(p,-1)}),
+      botao('↓','Descer',function(){mover(p,1)}),
+      botao('🗑️','Excluir',function(){if(confirm('Excluir "'+(p.nome||'sem nome')+'"?')){d.produtos.splice(d.produtos.indexOf(p),1);marcados.delete(p);atualizar()}}));
+    div.append(topo);
+    if(aberto===p){
+      var a=campo('Nome do produto','text',p.nome),b=campo('Link do produto','url',p.link),c=campo('Foto','file');
+      c[1].accept='image/*';b[1].placeholder='https://...';
+      a[1].oninput=function(){p.nome=a[1].value;nome.textContent=p.nome||'(sem nome)';mudou()};
+      b[1].oninput=function(){p.link=link(b[1].value);mudou()};
+      c[1].onchange=function(){imagem(c[1],160,function(u){p.foto=u;lista()})};
+      div.append(a[0],b[0],c[0]);
+    }
+    box.append(div);
+  });
+  el('total').textContent='('+d.produtos.length+')';
+  el('pag').textContent='Página '+(pagina+1)+' de '+paginas;
+  el('ant').disabled=pagina===0;el('prox').disabled=pagina>=paginas-1;
+  contar();
+}
+function contar(){
+  el('excluir').disabled=!marcados.size;
+  el('excluir').textContent='Excluir marcados'+(marcados.size?' ('+marcados.size+')':'');
+  var p=daPagina();el('todos').checked=p.length>0&&p.every(function(x){return marcados.has(x)});
+}
+function redes(){
+  var box=el('redes');box.textContent='';
+  d.redes.forEach(function(r,n){
+    var a=campo('Rede '+(n+1)+': nome que aparece','text',r.nome),b=campo('Rede '+(n+1)+': link','url',r.link);
+    a[1].placeholder='Instagram';b[1].placeholder='https://...';
+    a[1].oninput=function(){r.nome=a[1].value;mudou()};
+    b[1].oninput=function(){r.link=link(b[1].value);mudou()};
+    box.append(a[0],b[0]);
+  });
+}
+function preencher(){ordenar();['nome','legenda','cor1','cor2'].forEach(function(k){el(k).value=d[k]});redes();lista()}
+['nome','legenda','cor1','cor2'].forEach(function(k){el(k).oninput=function(){d[k]=el(k).value;mudou()}});
+el('foto').onchange=function(){imagem(this,320,function(u){d.foto=u})};
+el('banner').onchange=function(){imagem(this,1200,function(u){d.banner=u})};
+el('semBanner').onclick=function(){d.banner='';el('banner').value='';mudou()};
+el('add').onclick=function(){
+  var p={nome:'',link:'',foto:'',fixo:false},n=d.produtos.filter(function(x){return x.fixo}).length;
+  d.produtos.splice(n,0,p);el('filtro').value='';aberto=p;pagina=Math.floor(n/POR_PAGINA);atualizar();
+};
+el('filtro').oninput=function(){pagina=0;marcados.clear();lista()};
+el('ant').onclick=function(){pagina--;lista()};
+el('prox').onclick=function(){pagina++;lista()};
+el('todos').onchange=function(){var v=this.checked;daPagina().forEach(function(p){v?marcados.add(p):marcados.delete(p)});lista()};
+el('excluir').onclick=function(){
+  if(!confirm('Excluir '+marcados.size+' produto(s)?'))return;
+  d.produtos=d.produtos.filter(function(p){return !marcados.has(p)});marcados.clear();atualizar();
+};
+el('baixar').onclick=function(){
+  var a=novo('a');a.href=URL.createObjectURL(new Blob([site()],{type:'text/html'}));
+  a.download='index.html';document.body.append(a);a.click();a.remove();
+};
+el('abrir').onchange=function(){
+  var f=this.files[0];if(!f)return;
+  f.text().then(carregar).catch(function(){el('aviso').textContent='Esse arquivo não foi gerado por este criador.'});
+  this.value='';
+};
+function carregar(t){
+  d=normaliza(JSON.parse(new DOMParser().parseFromString(t,'text/html').getElementById('dados').textContent));
+  marcados.clear();aberto=null;pagina=0;preencher();mudou();el('aviso').textContent='Site carregado.';
+  // recomprime as fotos do site antigo
+  var tarefas=d.produtos.map(function(p){return[p,'foto',160]}).concat([[d,'foto',320],[d,'banner',1200]]);
+  tarefas.forEach(function(x){var o=x[0],k=x[1];if(o[k])comprimir(o[k],x[2],function(u){o[k]=u;mudou()})});
+}
+function guarda(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return''}}
+function gh(opcoes,tipo){
+  var u=el('ghUser').value.trim(),t=el('ghToken').value.trim();
+  if(!u||!t)return Promise.reject(new Error('Preencha o usuário e a chave.'));
+  guarda('gh-user',u);guarda('gh-token',t);
+  var url='https://api.github.com/repos/'+encodeURIComponent(u)+'/'+encodeURIComponent(u.toLowerCase())+'.github.io/contents/index.html';
+  opcoes=opcoes||{};opcoes.cache='no-store';
+  opcoes.headers={Authorization:'Bearer '+t,Accept:tipo||'application/vnd.github+json'};
+  return fetch(url,opcoes).then(function(r){
+    if(r.ok)return r;
+    var m={401:'Chave inválida ou vencida.',403:'A chave não tem permissão (Contents: Read and write).',404:'Não achei o index.html. Confira o usuário e o repositório da chave.',409:'O site mudou durante o envio. Tente de novo.'};
+    throw new Error(m[r.status]||'O GitHub respondeu com erro '+r.status+'.');
+  });
+}
+function versao(){return gh().then(function(r){return r.json()}).then(function(j){return j.sha})}
+function base64(txt){
+  return new Promise(function(ok){var f=new FileReader();f.onload=function(){ok(f.result.split(',')[1])};f.readAsDataURL(new Blob([txt]))});
+}
+function ocupado(v,msg){el('ghCarregar').disabled=el('ghPublicar').disabled=v;el('ghAviso').textContent=msg}
+function falhou(e){ocupado(false,e instanceof TypeError?'Sem conexão com o GitHub.':e.message)}
+el('ghUser').value=guarda('gh-user')||el('ghUser').value;el('ghToken').value=guarda('gh-token');
+el('ghCarregar').onclick=function(){
+  if(!confirm('Carregar o site publicado? As mudanças não publicadas neste aparelho serão substituídas.'))return;
+  ocupado(true,'Carregando...');
+  versao().then(function(sha){
+    return gh({},'application/vnd.github.raw+json').then(function(r){return r.text()}).then(function(t){carregar(t);guarda('gh-sha',sha);ocupado(false,'Site carregado. Pode editar.')});
+  }).catch(falhou);
+};
+el('ghPublicar').onclick=function(){
+  ocupado(true,'Conferindo...');
+  versao().then(function(sha){
+    var aviso=sha===guarda('gh-sha')?'':'ATENÇÃO: o site publicado é diferente do que você carregou aqui e será substituído.\n\n';
+    if(!confirm(aviso+'Publicar o site com '+d.produtos.length+' produto(s)?')){ocupado(false,'Publicação cancelada.');return}
+    ocupado(true,'Publicando...');
+    return base64(site()).then(function(c){
+      return gh({method:'PUT',body:JSON.stringify({message:'Atualiza o site',content:c,sha:sha})});
+    }).then(function(r){return r.json()}).then(function(j){guarda('gh-sha',j.content.sha);ocupado(false,'Publicado! O site atualiza em alguns minutos.')});
+  }).catch(falhou);
+};
+el('ghEsquecer').onclick=function(){el('ghToken').value='';guarda('gh-token','');el('ghAviso').textContent='Chave apagada deste aparelho.'};
+preencher();mudou();
+</script>
+</body>
+</html>
